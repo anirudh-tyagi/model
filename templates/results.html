@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FTIR Analysis Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .plot-container {
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .plot-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        .analysis-section {
+            margin: 30px 0;
+        }
+        .sample-analysis {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #2E86AB;
+        }
+        .peak-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .peak-table th {
+            background: #2E86AB;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .peak-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .peak-table tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 2px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .badge.metal {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .comparative-peak {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #F18F01;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .sample-count {
+            background: #4caf50;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        h2 {
+            color: #2E86AB;
+            border-bottom: 3px solid #2E86AB;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #A23B72;
+            margin-top: 25px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px 0;
+            padding: 12px 24px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .back-button:hover {
+            background: #5a6268;
+        }
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .summary-card h3 {
+            color: white;
+            margin-top: 0;
+        }
+        .key-finding {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 FTIR Analysis Results</h1>
+            <p class="subtitle">Detailed Spectroscopic Analysis of Bacterial Samples</p>
+        </header>
+
+        <a href="/" class="back-button">← Upload New Samples</a>
+
+        <!-- Summary Section -->
+        <div class="summary-card">
+            <h3>📋 Analysis Summary</h3>
+            <div class="key-finding">
+                <strong>Samples Analyzed:</strong> 3 treated bacterial samples
+            </div>
+            <div class="key-finding">
+                <strong>Analysis Type:</strong> FTIR Spectroscopy with Savitzky-Golay filtering
+            </div>
+            <div class="key-finding">
+                <strong>Peak Detection:</strong> Automated identification of absorption peaks
+            </div>
+            <div class="key-finding">
+                <strong>Functional Groups:</strong> Protein, lipid, carbohydrate, and nucleic acid signatures
+            </div>
+            <div class="key-finding">
+                <strong>Heavy Metal Analysis:</strong> Metal-biomolecule binding regions identified
+            </div>
+        </div>
+
+        <!-- Raw Spectra Plot -->
+        <h2>1. Raw FTIR Spectra</h2>
+        <div class="plot-container">
+            <img src="data:image/png;base64,{{ results.raw_plot }}" alt="Raw FTIR Spectra">
+            <p style="margin-top: 15px; color: #6c757d; font-style: italic;">
+                <strong>Interpretation:</strong> The raw spectra show the unprocessed transmittance values across the infrared region. 
+                Lower transmittance indicates higher absorption, corresponding to molecular vibrations of functional groups present in the bacterial samples.
+            </p>
+        </div>
+
+        <!-- Filtered Spectra Plot -->
+        <h2>2. Savitzky-Golay Filtered Spectra</h2>
+        <div class="plot-container">
+            <img src="data:image/png;base64,{{ results.filtered_plot }}" alt="Filtered FTIR Spectra">
+            <p style="margin-top: 15px; color: #6c757d; font-style: italic;">
+                <strong>Interpretation:</strong> The Savitzky-Golay filter reduces noise while preserving peak shapes and intensities. 
+                This smoothed data is used for accurate peak detection and comparative analysis.
+            </p>
+        </div>
+
+        <!-- Peak Detection Plot -->
+        <h2>3. Peak Detection Analysis</h2>
+        <div class="plot-container">
+            <img src="data:image/png;base64,{{ results.peaks_plot }}" alt="Peak Detection">
+            <p style="margin-top: 15px; color: #6c757d; font-style: italic;">
+                <strong>Interpretation:</strong> Red markers indicate detected absorption peaks. The top 5 peaks are labeled with their wavenumber positions. 
+                These peaks correspond to specific molecular vibrations characteristic of bacterial cellular components.
+            </p>
+        </div>
+
+        <!-- Detailed Peak Analysis -->
+        <h2>4. Detailed Peak Analysis by Sample</h2>
+        {% for sample_name, peaks in results.peaks.items() %}
+        <div class="sample-analysis">
+            <h3>{{ sample_name }}</h3>
+            <p><strong>Total Peaks Detected:</strong> {{ peaks|length }}</p>
+            
+            <table class="peak-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Wavenumber (cm⁻¹)</th>
+                        <th>Transmittance (%T)</th>
+                        <th>Prominence</th>
+                        <th>Functional Groups</th>
+                        <th>Heavy Metal Regions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for peak in peaks[:15] %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ peak.wavenumber }}</strong></td>
+                        <td>{{ peak.transmittance }}</td>
+                        <td>{{ peak.prominence }}</td>
+                        <td>
+                            {% if peak.functional_groups %}
+                                {% for group in peak.functional_groups %}
+                                    <span class="badge">{{ group }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span style="color: #999;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if peak.metal_regions %}
+                                {% for region in peak.metal_regions %}
+                                    <span class="badge metal">{{ region }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span style="color: #999;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+
+        <!-- Functional Group Analysis -->
+        <h2>5. Functional Group Analysis</h2>
+        <div class="analysis-section">
+            {% for sample_name, groups in results.functional_groups.items() %}
+            <div class="sample-analysis">
+                <h3>{{ sample_name }}</h3>
+                {% if groups %}
+                    {% for group_name, group_peaks in groups.items() %}
+                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                        <h4 style="color: #2E86AB; margin-top: 0;">{{ group_name }}</h4>
+                        <p><strong>Peaks detected:</strong> {{ group_peaks|length }}</p>
+                        <ul style="margin: 10px 0;">
+                        {% for peak in group_peaks[:5] %}
+                            <li>{{ peak.wavenumber|round(2) }} cm⁻¹ (T: {{ peak.transmittance|round(2) }}%)</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #999;">No significant functional groups detected in the analyzed range.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Heavy Metal Analysis -->
+        <h2>6. Heavy Metal Binding Region Analysis</h2>
+        <div class="analysis-section">
+            <p style="background: #fff3e0; padding: 15px; border-radius: 8px; border-left: 4px solid #f57c00;">
+                <strong>Note:</strong> The presence of peaks in these regions suggests potential interactions between bacterial cellular components 
+                and heavy metals. Metal-oxygen, metal-nitrogen, and metal-phosphate bonds exhibit characteristic absorption in specific IR ranges.
+            </p>
+            
+            {% for sample_name, regions in results.heavy_metals.items() %}
+            <div class="sample-analysis">
+                <h3>{{ sample_name }}</h3>
+                {% if regions %}
+                    {% for region_name, region_peaks in regions.items() %}
+                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                        <h4 style="color: #f57c00; margin-top: 0;">{{ region_name }}</h4>
+                        <p><strong>Peaks detected:</strong> {{ region_peaks|length }}</p>
+                        <ul style="margin: 10px 0;">
+                        {% for peak in region_peaks[:5] %}
+                            <li>{{ peak.wavenumber|round(2) }} cm⁻¹ (T: {{ peak.transmittance|round(2) }}%, Prominence: {{ peak.prominence|round(2) }})</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #999;">No significant heavy metal binding signatures detected in the analyzed range.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Comparative Analysis -->
+        <h2>7. Comparative Peak Analysis Across Samples</h2>
+        <div class="analysis-section">
+            <p style="background: #e8f5e9; padding: 15px; border-radius: 8px; border-left: 4px solid #4caf50;">
+                <strong>Comparative Analysis:</strong> This section identifies peaks that appear in multiple samples, 
+                suggesting common structural features or treatment responses across the bacterial samples.
+            </p>
+            
+            {% for comp in results.comparative %}
+            <div class="comparative-peak">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="margin: 0; color: #F18F01;">Wavenumber: {{ comp.wavenumber|round(2) }} cm⁻¹</h4>
+                    <span class="sample-count">{{ comp.count }}/3 Samples</span>
+                </div>
+                
+                <p><strong>Present in:</strong> 
+                    {% for sample in comp.samples %}
+                        <span class="badge">{{ sample }}</span>
+                    {% endfor %}
+                </p>
+                
+                {% if comp.functional_groups %}
+                <p><strong>Functional Groups:</strong>
+                    {% for group in comp.functional_groups %}
+                        <span class="badge">{{ group }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+                
+                {% if comp.metal_regions %}
+                <p><strong>Heavy Metal Regions:</strong>
+                    {% for region in comp.metal_regions %}
+                        <span class="badge metal">{{ region }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+                
+                <details style="margin-top: 10px;">
+                    <summary style="cursor: pointer; color: #2E86AB; font-weight: 600;">View detailed peak information</summary>
+                    <table class="peak-table" style="margin-top: 10px; font-size: 0.9em;">
+                        <thead>
+                            <tr>
+                                <th>Sample</th>
+                                <th>Exact Wavenumber</th>
+                                <th>Transmittance</th>
+                                <th>Prominence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for peak in comp.peaks %}
+                            <tr>
+                                <td>{{ peak.sample }}</td>
+                                <td>{{ peak.wavenumber|round(2) }}</td>
+                                <td>{{ peak.transmittance|round(2) }}%</td>
+                                <td>{{ peak.prominence|round(2) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Key Findings Summary -->
+        <h2>8. Key Findings & Interpretation</h2>
+        <div class="analysis-section">
+            <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="color: #2E86AB; margin-top: 0;">Spectroscopic Observations</h3>
+                
+                <h4>🧬 Biomolecular Components:</h4>
+                <ul>
+                    <li><strong>Proteins (Amide I & II):</strong> Look for peaks in 1600-1690 cm⁻¹ and 1510-1580 cm⁻¹ regions</li>
+                    <li><strong>Lipids:</strong> C-H stretching vibrations typically appear in 2800-3000 cm⁻¹ range</li>
+                    <li><strong>Carbohydrates:</strong> C-O stretching shows absorption in 1000-1200 cm⁻¹ region</li>
+                    <li><strong>Nucleic Acids:</strong> Phosphate groups exhibit peaks around 1200-1300 cm⁻¹</li>
+                </ul>
+
+                <h4>⚗️ Heavy Metal Treatment Indicators:</h4>
+                <ul>
+                    <li><strong>Metal-O bonds:</strong> Absorption in 400-700 cm⁻¹ range suggests metal-oxygen interactions</li>
+                    <li><strong>Metal-biomolecule complexes:</strong> Shifts in carboxylate and phosphate regions indicate binding</li>
+                    <li><strong>Structural changes:</strong> Variations in protein and lipid bands may reflect cellular stress responses</li>
+                </ul>
+
+                <h4>📊 Comparative Insights:</h4>
+                <ul>
+                    <li>Shared peaks across samples indicate common bacterial components or similar treatment effects</li>
+                    <li>Sample-specific peaks may represent unique metabolic responses or treatment intensities</li>
+                    <li>Peak intensity differences suggest varying concentrations of molecular species</li>
+                </ul>
+
+                <h4>🔍 Recommendations:</h4>
+                <ul>
+                    <li>Compare peak intensities in protein regions to assess potential protein denaturation</li>
+                    <li>Examine shifts in carbohydrate regions for cell wall modifications</li>
+                    <li>Analyze metal-binding regions to understand biosorption mechanisms</li>
+                    <li>Consider performing PCA (Principal Component Analysis) for deeper sample differentiation</li>
+                </ul>
+            </div>
+        </div>
+
+        <a href="/" class="back-button" style="margin: 40px 0;">← Analyze New Samples</a>
+
+        <footer style="margin-top: 50px;">
+            <p>FTIR Spectroscopy Analysis Tool - Comprehensive Bacterial Sample Analysis</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FTIR Analysis - Bacterial Samples</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 FTIR Analysis Tool</h1>
+            <p class="subtitle">Bacterial Sample Analysis - Heavy Metal Treatment Studies</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="card">
+                <h2>Upload FTIR Data Files</h2>
+                <p class="info-text">
+                    Please upload exactly 3 CSV files containing FTIR data from treated bacterial samples.
+                    Each file should have two columns: wavenumber (cm⁻¹) and transmittance (%T).
+                </p>
+                
+                <form id="uploadForm" action="/analyze" method="POST" enctype="multipart/form-data">
+                    <div class="file-input-wrapper">
+                        <label for="file-input" class="file-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Choose Files
+                        </label>
+                        <input type="file" id="file-input" name="files[]" accept=".csv" multiple required>
+                    </div>
+                    
+                    <div id="file-list" class="file-list"></div>
+                    
+                    <button type="submit" class="btn-primary" id="analyzeBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                        Analyze Samples
+                    </button>
+                </form>
+                
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing FTIR data... This may take a few moments.</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Analysis Features</h3>
+                <ul>
+                    <li>📊 Raw spectrum visualization for all samples</li>
+                    <li>🔧 Savitzky-Golay noise filtering</li>
+                    <li>📍 Automatic peak detection and identification</li>
+                    <li>🧪 Functional group assignments</li>
+                    <li>⚗️ Heavy metal binding region analysis</li>
+                    <li>📈 Comparative analysis across samples</li>
+                    <li>🔍 Detailed spectral interpretation</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>FTIR Spectroscopy Analysis Tool for Bacterial Sample Treatment Studies</p>
+        </footer>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const uploadForm = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            
+            if (files.length === 0) {
+                fileList.innerHTML = '';
+                return;
+            }
+
+            if (files.length !== 3) {
+                fileList.innerHTML = '<p class="error">⚠️ Please select exactly 3 CSV files</p>';
+                analyzeBtn.disabled = true;
+                return;
+            }
+
+            analyzeBtn.disabled = false;
+            
+            let html = '<div class="files-selected"><h4>Selected Files:</h4><ul>';
+            files.forEach((file, index) => {
+                html += `<li><span class="file-number">${index + 1}</span> ${file.name} <span class="file-size">(${(file.size / 1024).toFixed(1)} KB)</span></li>`;
+            });
+            html += '</ul></div>';
+            
+            fileList.innerHTML = html;
+        });
+
+        uploadForm.addEventListener('submit', function(e) {
+            const files = fileInput.files;
+            
+            if (files.length !== 3) {
+                e.preventDefault();
+                alert('Please select exactly 3 CSV files');
+                return;
+            }
+
+            loading.style.display = 'block';
+            analyzeBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
